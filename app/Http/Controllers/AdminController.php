@@ -107,19 +107,22 @@ class AdminController extends Controller
                     ->take(15)
                     ->get();
 
-                // Deduplicated Unique Recent Visitors by IP: Each person appears once with their hit count
+                // Deduplicated Unique Recent Visitors by IP: Each person appears once with their total visit count & pages viewed
                 $query = (clone $basePvQuery)
                     ->leftJoin('users', 'page_views.user_id', '=', 'users.id')
                     ->select(
                         'page_views.ip_address',
                         DB::raw('MAX(page_views.id) as id'),
+                        DB::raw('MIN(page_views.created_at) as first_seen'),
                         DB::raw('MAX(page_views.created_at) as created_at'),
                         DB::raw('MAX(page_views.url) as url'),
                         DB::raw('MAX(page_views.method) as method'),
                         DB::raw('MAX(page_views.user_agent) as user_agent'),
+                        DB::raw('MAX(page_views.referer) as referer'),
                         DB::raw('MAX(users.full_name) as user_name'),
                         DB::raw('MAX(users.email) as user_email'),
-                        DB::raw('COUNT(*) as total_hits')
+                        DB::raw('COUNT(*) as total_hits'),
+                        DB::raw('COUNT(DISTINCT page_views.url) as unique_urls')
                     );
 
                 if ($searchIp) {
@@ -127,8 +130,8 @@ class AdminController extends Controller
                 }
 
                 $recentVisitors = $query->groupBy('page_views.ip_address')
-                    ->orderBy('id', 'desc')
-                    ->take(50)
+                    ->orderByRaw('MAX(page_views.id) DESC')
+                    ->take(100)
                     ->get();
             }
         } catch (\Throwable $e) {

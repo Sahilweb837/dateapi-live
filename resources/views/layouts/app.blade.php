@@ -4,23 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'CupDate — Modern Dating for Genuine Connections')</title>
-    <meta name="description" content="@yield('meta_desc', 'CupDate helps you meet verified singles for genuine conversations, meaningful dates, and lasting relationships.')">
-    <meta name="robots" content="@yield('robots', 'index,follow')">
+    <title>@yield('title', 'CupDate — Best Free Dating Site & Verified Coffee Dates in India')</title>
+    <meta name="description" content="@yield('meta_desc', 'CupDate is India\'s best free dating site for verified singles, online chat, CupTV video connections, and safe 45-minute coffee dates.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'best dating site, free dating India, online girl chat, CupDate, CupTV, coffee dating, verified singles, Himachal dating, Shimla dating, Chandigarh dating, safe dating app')">
+    <meta name="author" content="CupDate Editorial Team">
+    <meta name="rating" content="general">
+    <meta name="robots" content="@yield('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1')">
     <link rel="canonical" href="{{ url()->current() == url('/index.php') ? url('/') : url()->current() }}">
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:site_name" content="CupDate">
-    <meta property="og:title" content="@yield('title', 'CupDate — Modern Dating for Genuine Connections')">
-    <meta property="og:description" content="@yield('meta_desc', 'Meet verified singles for genuine conversations, coffee dates, and intentional relationships.')">
+    <meta property="og:title" content="@yield('title', 'CupDate — Best Free Dating Site & Verified Coffee Dates in India')">
+    <meta property="og:description" content="@yield('meta_desc', 'Meet verified singles for genuine online conversations, CupTV connections, coffee dates, and intentional relationships.')">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ url()->current() == url('/index.php') ? url('/') : url()->current() }}">
     <meta property="og:image" content="{{ asset('assets/images/hero_couple_4.png') }}">
+    <meta property="og:image:alt" content="Verified couple enjoying a genuine coffee date on CupDate">
     <meta property="og:locale" content="en_IN">
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', 'CupDate — Modern Dating for Genuine Connections')">
-    <meta name="twitter:description" content="@yield('meta_desc', 'Meet verified singles for genuine conversations, coffee dates, and intentional relationships.')">
+    <meta name="twitter:title" content="@yield('title', 'CupDate — Best Free Dating Site & Verified Coffee Dates in India')">
+    <meta name="twitter:description" content="@yield('meta_desc', 'Meet verified singles for genuine online conversations, coffee dates, and intentional relationships.')">
     <meta name="twitter:image" content="{{ asset('assets/images/hero_couple_4.png') }}">
 
     <!-- Geo Targeting -->
@@ -38,8 +42,7 @@
     <!-- Material Symbols & Typography (Outfit + Plus Jakarta Sans + Playfair Display) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
     
     <!-- FontAwesome 6 (Compatibility) -->

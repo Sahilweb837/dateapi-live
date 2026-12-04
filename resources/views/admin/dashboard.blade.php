@@ -274,7 +274,7 @@
                                         {{ $page->url }}
                                     </a>
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <span class="font-mono font-bold text-[#ff6584]">{{ number_format($page->total) }} views</span>
+                                        <span class="font-mono font-bold text-[#ff6584]">{{ number_format($page->total) }} visits</span>
                                         <span class="text-[10px] text-[#64748b] font-mono">({{ number_format($page->uniques) }} IPs)</span>
                                     </div>
                                 </div>
@@ -283,6 +283,71 @@
                                 </div>
                             </div>
                         @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <!-- Overview Quick Preview: Latest Visitor IPs & How Many Visits -->
+            <div class="p-6 rounded-2xl bg-[#111827] border border-[#1f2937]">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1f2937] mb-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Recent Visitor IPs &amp; Visit Counts</span>
+                        </h3>
+                        <p class="text-xs text-[#94a3b8]">Live IP addresses, total visits per IP, and last visited page</p>
+                    </div>
+                    <button type="button" onclick="switchAdminTab('visitors')" class="px-3 py-1.5 rounded-xl bg-[#1e293b] hover:bg-[#334155] text-xs font-bold text-emerald-400 border border-[#334155] cursor-pointer transition">
+                        Open Full IP Stream &rarr;
+                    </button>
+                </div>
+
+                @if($recentVisitors->isEmpty())
+                    <div class="py-8 text-center text-xs text-[#64748b]">
+                        No visitor IPs recorded yet. Open <a href="{{ route('home') }}" target="_blank" class="text-[#ff6584] underline">cupdate.in</a> in an incognito window or guest session to see live IP hits here.
+                    </div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#1e293b] text-[#94a3b8] uppercase text-[10px] font-bold">
+                                <tr>
+                                    <th class="py-2.5 px-3 rounded-l-xl">Visitor IP</th>
+                                    <th class="py-2.5 px-3">Total Visits</th>
+                                    <th class="py-2.5 px-3">Pages</th>
+                                    <th class="py-2.5 px-3">Last Visited URL</th>
+                                    <th class="py-2.5 px-3">User / Device</th>
+                                    <th class="py-2.5 px-3 rounded-r-xl">Last Seen</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#1f2937]">
+                                @foreach($recentVisitors->take(10) as $visit)
+                                    <tr class="hover:bg-[#1e293b]/40 transition">
+                                        <td class="py-2.5 px-3 font-mono font-bold text-[#ff6584]">
+                                            <a href="https://ipinfo.io/{{ $visit->ip_address }}" target="_blank" class="hover:underline">
+                                                {{ $visit->ip_address }}
+                                            </a>
+                                        </td>
+                                        <td class="py-2.5 px-3">
+                                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800">
+                                                {{ $visit->total_hits ?? 1 }} {{ Str::plural('visit', $visit->total_hits ?? 1) }}
+                                            </span>
+                                        </td>
+                                        <td class="py-2.5 px-3 font-mono text-[#cbd5e1]">
+                                            {{ $visit->unique_urls ?? 1 }} {{ Str::plural('page', $visit->unique_urls ?? 1) }}
+                                        </td>
+                                        <td class="py-2.5 px-3 max-w-[180px] truncate font-mono text-[#cbd5e1]" title="{{ $visit->url }}">
+                                            {{ $visit->url }}
+                                        </td>
+                                        <td class="py-2.5 px-3 text-[#94a3b8] whitespace-nowrap">
+                                            {{ $visit->user_name ?: 'Guest' }} · {{ (str_contains(strtolower($visit->user_agent ?? ''), 'mobile') || str_contains(strtolower($visit->user_agent ?? ''), 'android') || str_contains(strtolower($visit->user_agent ?? ''), 'iphone')) ? '📱 Mobile' : '💻 Desktop' }}
+                                        </td>
+                                        <td class="py-2.5 px-3 text-[#64748b] whitespace-nowrap">
+                                            {{ \Carbon\Carbon::parse($visit->created_at)->diffForHumans() }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 @endif
             </div>
@@ -420,11 +485,11 @@
                         <table class="w-full text-left text-xs">
                             <thead class="bg-[#1e293b] text-[#94a3b8] uppercase text-[10px] font-bold sticky top-0">
                                 <tr>
-                                    <th class="py-2.5 px-3 rounded-l-xl">Client IP</th>
-                                    <th class="py-2.5 px-3">Visited URL</th>
+                                    <th class="py-2.5 px-3 rounded-l-xl">Client IP &amp; Visits</th>
+                                    <th class="py-2.5 px-3">Last URL / Source</th>
                                     <th class="py-2.5 px-3">Identity</th>
-                                    <th class="py-2.5 px-3">Client UA</th>
-                                    <th class="py-2.5 px-3 rounded-r-xl">Timestamp</th>
+                                    <th class="py-2.5 px-3">Device / UA</th>
+                                    <th class="py-2.5 px-3 rounded-r-xl">Last Active</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-[#1f2937]">
@@ -435,14 +500,22 @@
                                                 <a href="https://ipinfo.io/{{ $visit->ip_address }}" target="_blank" class="hover:underline" title="Lookup IP Geo">
                                                     {{ $visit->ip_address }}
                                                 </a>
-                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800">
-                                                    {{ $visit->total_hits ?? 1 }} hits
+                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800">
+                                                    {{ $visit->total_hits ?? 1 }} {{ Str::plural('visit', $visit->total_hits ?? 1) }}
+                                                </span>
+                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-800">
+                                                    {{ $visit->unique_urls ?? 1 }} {{ Str::plural('page', $visit->unique_urls ?? 1) }}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td class="py-3 px-3 max-w-[180px] truncate font-mono text-[#cbd5e1]" title="{{ $visit->url }}">
-                                            <span class="text-[10px] uppercase font-bold text-[#64748b] mr-1">{{ $visit->method }}</span>
-                                            {{ $visit->url }}
+                                        <td class="py-3 px-3 max-w-[210px] truncate font-mono text-[#cbd5e1]" title="{{ $visit->url }}">
+                                            <div>
+                                                <span class="text-[10px] uppercase font-bold text-[#64748b] mr-1">{{ $visit->method }}</span>
+                                                {{ $visit->url }}
+                                            </div>
+                                            @if(!empty($visit->referer))
+                                                <div class="text-[10px] text-[#64748b] truncate">from {{ parse_url($visit->referer, PHP_URL_HOST) ?: $visit->referer }}</div>
+                                            @endif
                                         </td>
                                         <td class="py-3 px-3 whitespace-nowrap">
                                             @if($visit->user_name)
@@ -452,7 +525,7 @@
                                             @endif
                                         </td>
                                         <td class="py-3 px-3 max-w-[160px] truncate text-[#94a3b8] text-[11px]" title="{{ $visit->user_agent }}">
-                                            @if(str_contains(strtolower($visit->user_agent), 'mobile') || str_contains(strtolower($visit->user_agent), 'android') || str_contains(strtolower($visit->user_agent), 'iphone'))
+                                            @if(str_contains(strtolower($visit->user_agent ?? ''), 'mobile') || str_contains(strtolower($visit->user_agent ?? ''), 'android') || str_contains(strtolower($visit->user_agent ?? ''), 'iphone'))
                                                 📱 Mobile
                                             @else
                                                 💻 Desktop
@@ -460,7 +533,10 @@
                                             · {{ Str::limit($visit->user_agent, 22) }}
                                         </td>
                                         <td class="py-3 px-3 whitespace-nowrap text-[#64748b] text-[11px]">
-                                            {{ \Carbon\Carbon::parse($visit->created_at)->diffForHumans() }}
+                                            <div>{{ \Carbon\Carbon::parse($visit->created_at)->diffForHumans() }}</div>
+                                            @if(!empty($visit->first_seen) && $visit->first_seen !== $visit->created_at)
+                                                <div class="text-[10px] text-[#475569]">First: {{ \Carbon\Carbon::parse($visit->first_seen)->format('M d, H:i') }}</div>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
@@ -805,6 +881,9 @@ function pollLiveAdminStats() {
 
 document.addEventListener('DOMContentLoaded', function() {
     setInterval(pollLiveAdminStats, 4000);
+    @if(!empty($searchIp))
+        switchAdminTab('visitors');
+    @endif
 });
 </script>
 @endsection
