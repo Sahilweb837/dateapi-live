@@ -131,6 +131,13 @@
     </script>
     @endif
 
+    @unless(request()->is('admin*'))
+    <!-- Google AdSense -->
+    <meta name="google-adsense-account" content="ca-pub-8277380491109901">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
+         crossorigin="anonymous"></script>
+    @endunless
+
     @if(false)
     <!-- Legacy Tailwind CDN configuration retained for reference; styles are bundled by Vite. -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
